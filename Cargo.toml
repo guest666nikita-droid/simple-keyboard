@@ -1,0 +1,21 @@
+[package]
+name = "voxel_teardown"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+macroquad = "0.4"
+
+# Debug-сборка APK без оптимизации очень медленная, поэтому включаем opt-level
+[profile.dev]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = true
+
+[package.metadata.android]
+package_name = "rust.voxel_teardown"
+label = "Voxel Teardown"
+fullscreen = true
+build_targets = ["aarch64-linux-android"]
