@@ -16,8 +16,11 @@ jobs:
           docker run --rm -v "$(pwd)":/root/src -w /root/src \
             notfl3/cargo-apk sh -c "rustup default stable && rustup target add aarch64-linux-android && rustc --version && cargo quad-apk build"
 
+      - name: Fix permissions
+        run: sudo chown -R "$(id -u):$(id -g)" target
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: voxel-teardown-apk
-          path: target/android-artifacts/**/*.apk
+          path: target/android-artifacts/debug/apk/*.apk
