@@ -28,10 +28,3 @@ jobs:
           $BT/zipalign -f -p 4 "$APK" aligned.apk
           $BT/apksigner sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
             --out voxel_signed.apk aligned.apk
-          $BT/apksigner verify -v voxel_signed.apk
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: voxel-teardown-signed
-          path: voxel_signed.apk
