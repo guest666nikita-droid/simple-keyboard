@@ -19,8 +19,19 @@ jobs:
       - name: Fix permissions
         run: sudo chown -R "$(id -u):$(id -g)" target
 
+      - name: Align and sign APK
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(ls target/android-artifacts/debug/apk/*.apk | head -1)
+          keytool -genkeypair -keystore ks.jks -storepass android -keypass android \
+            -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Voxel"
+          $BT/zipalign -f -p 4 "$APK" aligned.apk
+          $BT/apksigner sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
+            --out voxel_signed.apk aligned.apk
+          $BT/apksigner verify -v voxel_signed.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: voxel-teardown-apk
-          path: target/android-artifacts/debug/apk/*.apk
+          name: voxel-teardown-signed
+          path: voxel_signed.apk
